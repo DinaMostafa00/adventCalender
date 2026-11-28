@@ -18,12 +18,15 @@ const doorsEl = $('doors');
 const walker = $('walker');
 const dayByNumber = new Map(DAYS.map((d) => [d.day, d]));
 
+// Each house: roof colour (sprite letter), wall, and the muted colour of its locked door.
 const VARIANTS = [
-  { roof: 'r', wall: '#8f563b' },
-  { roof: 't', wall: '#566c86' },
-  { roof: 'u', wall: '#5d275d' },
-  { roof: 'v', wall: '#333c57' },
+  { roof: 'r', wall: '#8f563b', panel: '#a8707a', ink: '#f3dde0' }, // dusty rose
+  { roof: 't', wall: '#3f7a78', panel: '#6f9e94', ink: '#e3f2ee' }, // sage
+  { roof: 'u', wall: '#5d275d', panel: '#8c6aa8', ink: '#efe4f7' }, // lavender
+  { roof: 'v', wall: '#3d4f86', panel: '#6f86b8', ink: '#e5ebf8' }, // periwinkle
 ];
+const BIG = { panel: '#c29a63', ink: '#fff3dc' }; // muted gold for door 24
+
 
 /* ---------- Status texts ---------- */
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 'S'}`;
@@ -51,6 +54,8 @@ function buildDoor(n, index) {
   btn.className = `door${big ? ' is-big' : ''}`;
   btn.dataset.day = String(n);
   btn.style.setProperty('--wall', v.wall);
+  btn.style.setProperty('--panel', big ? BIG.panel : v.panel);
+  btn.style.setProperty('--panel-ink', big ? BIG.ink : v.ink);
   btn.innerHTML = `
     ${big ? `<img class="bow" src="${spriteURL('star', 4)}" alt="">` : `<img class="roof" src="${spriteURL('roof', 4, { r: v.roof })}" alt="">`}
     <span class="house">
@@ -112,6 +117,7 @@ function openDoor(btn) {
       render: renderDay(day, { isToday: state === 'today', today }),
       returnTo: btn,
     });
+    if (n === TOTAL_DOORS) import('./confetti.js').then((m) => m.confettiStorm());
   };
   sfx.open();
   if (reducedMotion) return show();

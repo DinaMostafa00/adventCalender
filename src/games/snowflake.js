@@ -6,7 +6,7 @@ export default {
   icon: 'mitten',
   duration: 30,
   scoreLabel: 'FLAKES',
-  help: ['MOVE THE MITTEN', 'CATCH SNOWFLAKES', 'GOLD +5 · COAL -3!'],
+  help: ['MOVE THE MITTEN', 'CATCH SNOWFLAKES', 'GOLD +5 · COAL -5!'],
   create({ W, H, input, sfx, shake }) {
     const fx = particles();
     const floaters = [];
@@ -28,19 +28,19 @@ export default {
 
         spawn -= dt;
         if (spawn <= 0) {
-          spawn = Math.max(0.22, 0.6 - t * 0.012);
+          spawn = Math.max(0.16, 0.48 - t * 0.012);
           const r = Math.random();
-          const type = r < 0.22 ? 'coal' : r < 0.3 ? 'goldflake' : 'flake';
-          items.push({ x: rand(12, W - 12), y: 10, vy: rand(55, 90) + t * 2.2, type, wob: rand(0, 6) });
+          const type = r < 0.32 ? 'coal' : r < 0.38 ? 'goldflake' : 'flake';
+          items.push({ x: rand(12, W - 12), y: 10, vy: rand(75, 115) + t * 3.2, type, wob: rand(0, 6) });
         }
         for (const it of items) {
           it.y += it.vy * dt;
           it.wob += dt * 3;
-          if (it.type !== 'coal') it.x += Math.sin(it.wob) * 14 * dt;
-          if (!it.gone && Math.abs(it.x - x) < 16 && it.y > MY - 14 && it.y < MY + 8) {
+          if (it.type !== 'coal') it.x += Math.sin(it.wob) * 22 * dt;
+          if (!it.gone && Math.abs(it.x - x) < 13 && it.y > MY - 12 && it.y < MY + 8) {
             it.gone = true;
             if (it.type === 'coal') {
-              g.score = Math.max(0, g.score - 3); flash = 0.25; shake(0.25); sfx.hit();
+              g.score = Math.max(0, g.score - 5); flash = 0.25; shake(0.25); sfx.hit();
               fx.burst(it.x, it.y, 8, [C.e, C.d, C.k]);
               floaters.push({ x: it.x, y: it.y, txt: '-3', c: C.r, life: 0.8 });
             } else {

@@ -62,7 +62,7 @@ export async function mountGame(container, def, { day, title }) {
       game.update(dt);
       if (def.duration && phase === 'play') {
         timeLeft -= dt;
-        if (timeLeft <= 0) { timeLeft = 0; finish("TIME'S UP!"); }
+        if (timeLeft <= 0) { timeLeft = 0; finish(def.timeUpText ?? "TIME'S UP!"); }
       }
       if (game.done && phase === 'play') finish(game.doneText ?? 'GAME OVER');
     } else if (phase === 'over') {

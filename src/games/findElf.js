@@ -6,14 +6,16 @@ const DECOYS = [
   ['stocking'], ['bell'], ['candy'],
   ['elf', { g: 'r', r: 'g' }],   // red impostor elf
   ['elf', { g: 'u' }],           // blue impostor elf
+  ['elf', { g: 't' }],           // dark-green impostor (sneaky!)
+  ['elf', { g: 'l' }],           // lime impostor
 ];
 
 export default {
   id: 'findElf',
   icon: 'elf',
-  duration: 30,
+  duration: 35,
   scoreLabel: 'FOUND',
-  help: ['FIND THE GREEN ELF', 'WRONG TAP = -2 SEC', 'WATCH OUT FOR FAKES!'],
+  help: ['FIND THE GREEN ELF', 'WRONG TAP = -3 SEC', 'WATCH OUT FOR FAKES!'],
   create({ W, H, input, sfx, shake, addTime }) {
     const fx = particles();
     const floaters = [];
@@ -47,7 +49,7 @@ export default {
       things.sort((a, b) => a.y - b.y);
     }
 
-    function next() { round++; place(Math.min(8 + round * 5, 44)); }
+    function next() { round++; place(Math.min(14 + round * 6, 52)); }
     next();
 
     const g = {
@@ -64,10 +66,10 @@ export default {
             floaters.push({ x: elf.x, y: elf.y, txt: 'FOUND!', c: C.l, life: 0.8 });
             next();
           } else {
-            addTime(-2);
+            addTime(-3);
             sfx.miss();
             shake(0.15);
-            floaters.push({ x: input.x, y: input.y, txt: '-2s', c: C.r, life: 0.7 });
+            floaters.push({ x: input.x, y: input.y, txt: '-3s', c: C.r, life: 0.7 });
           }
         }
         fx.update(dt);

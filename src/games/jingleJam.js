@@ -10,9 +10,9 @@ const SONG = [
   ...HALF_A, ['E', 1], ['D', 1], ['D', 1], ['E', 1], ['D', 2], ['G', 2],
   ...HALF_A, ['G', 1], ['G', 1], ['F', 1], ['D', 1], ['C', 4],
 ];
-const BEAT = 0.42;
+const BEAT = 0.34;
 const LEAD = 2.2;
-const SPEED = 130;
+const SPEED = 165;
 const LANES = [60, 120, 180];
 const KEYS = [['a', 'ArrowLeft'], ['s', 'ArrowDown', 'ArrowUp'], ['d', 'ArrowRight']];
 
@@ -48,17 +48,19 @@ export default {
         const diff = Math.abs(n.time - songT);
         if (diff < bestDiff) { bestDiff = diff; target = n; }
       }
-      if (target && bestDiff < 0.17) {
+      if (target && bestDiff < 0.12) {
         target.hit = true;
         combo++;
         best = Math.max(best, combo);
-        const perfect = bestDiff < 0.07;
+        const perfect = bestDiff < 0.05;
         g.score += (perfect ? 10 : 5) + Math.min(combo, 20);
         judge = { txt: perfect ? 'PERFECT!' : 'GOOD', c: perfect ? C.y : C.l, life: 0.5 };
         sfx.note(target.freq, 0.22);
         fx.burst(LANES[lane], HIT_Y, perfect ? 12 : 6, [C.y, C.w]);
       } else {
         sfx.note(220, 0.05);
+        combo = 0; // tapping wildly breaks your combo
+        g.score = Math.max(0, g.score - 2);
       }
     }
 
@@ -69,7 +71,7 @@ export default {
         if (input.pressed) tap(input.x < 90 ? 0 : input.x < 150 ? 1 : 2);
         KEYS.forEach((ks, lane) => { if (input.keyPressed(...ks)) tap(lane); });
         for (const n of notes) {
-          if (!n.hit && !n.missed && songT - n.time > 0.2) {
+          if (!n.hit && !n.missed && songT - n.time > 0.14) {
             n.missed = true; combo = 0;
             judge = { txt: 'MISS', c: C.r, life: 0.5 };
           }

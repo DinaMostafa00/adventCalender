@@ -33,17 +33,17 @@ export function solve(grid, sx, sy, fx, fy) {
 }
 
 function makeLevel(level) {
-  const minMoves = Math.min(3 + Math.floor(level / 2), 6);
-  for (let attempt = 0; attempt < 400; attempt++) {
+  const minMoves = Math.min(4 + Math.floor(level / 2), 8);
+  for (let attempt = 0; attempt < 800; attempt++) {
     const grid = Array.from({ length: ROWS }, (_, y) =>
-      Array.from({ length: COLS }, (_, x) => (x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1 ? 1 : Math.random() < 0.17 ? 1 : 0)));
+      Array.from({ length: COLS }, (_, x) => (x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1 ? 1 : Math.random() < 0.2 ? 1 : 0)));
     const free = [];
     grid.forEach((row, y) => row.forEach((v, x) => { if (!v) free.push([x, y]); }));
     const [sx, sy] = free[randInt(0, free.length - 1)];
     const [fx, fy] = free[randInt(0, free.length - 1)];
     if (sx === fx && sy === fy) continue;
     const m = solve(grid, sx, sy, fx, fy);
-    if (m >= (attempt > 300 ? 2 : minMoves)) return { grid, start: [sx, sy], fish: [fx, fy], par: m };
+    if (m >= (attempt > 700 ? 3 : minMoves)) return { grid, start: [sx, sy], fish: [fx, fy], par: m };
   }
   // fallback: trivially solvable
   const grid = Array.from({ length: ROWS }, (_, y) => Array.from({ length: COLS }, (_, x) => (x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1 ? 1 : 0)));

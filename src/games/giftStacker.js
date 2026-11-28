@@ -25,7 +25,7 @@ export default {
     function newBlock() {
       const prev = stack[stack.length - 1];
       const n = stack.length;
-      cur = { x: n % 2 ? -prev.w : W, w: prev.w, dir: n % 2 ? 1 : -1, speed: Math.min(170, 80 + n * 6), wrap: WRAPS[n % WRAPS.length], falling: false, y: 0 };
+      cur = { x: n % 2 ? -prev.w : W, w: prev.w, dir: n % 2 ? 1 : -1, speed: Math.min(220, 100 + n * 8), wrap: WRAPS[n % WRAPS.length], falling: false, y: 0 };
       cur.y = topY(n) - 46;
     }
     newBlock();
@@ -44,7 +44,7 @@ export default {
       }
       let x = left;
       let w = overlap;
-      if (Math.abs(cur.x - prev.x) <= 3) {
+      if (Math.abs(cur.x - prev.x) <= 2) {
         x = prev.x; w = prev.w; // perfect: snap
         g.score += 1; sfx.coin();
         floaters.push({ x: W / 2, y: topY(stack.length), txt: 'PERFECT! +1', life: 0.9 });

@@ -35,7 +35,7 @@ export default {
           if (dead <= 0) { g.done = true; g.doneText = 'CRASH!'; }
           return;
         }
-        speed = Math.min(260, 110 + t * 4);
+        speed = Math.min(310, 135 + t * 5.5);
         dist += speed * dt;
         if (input.anyPress() || input.keyPressed('ArrowUp', 'w')) {
           if (jumps < 2) { vy = jumps === 0 ? -300 : -250; jumps++; sfx.jump(); }
@@ -46,9 +46,9 @@ export default {
 
         nextChimney -= dt;
         if (nextChimney <= 0) {
-          const h = rand(14, 30 + Math.min(14, t));
+          const h = rand(18, 34 + Math.min(16, t));
           chimneys.push({ x: W + 10, w: 14 + Math.round(rand(0, 6)), h });
-          nextChimney = rand(0.9, 1.7) * (130 / speed) + 0.35;
+          nextChimney = rand(0.75, 1.5) * (130 / speed) + 0.32;
         }
         nextGift -= dt;
         if (nextGift <= 0) {
@@ -61,7 +61,7 @@ export default {
         presents = presents.filter((p) => p.x > -10 && !p.got);
 
         // sleigh hitbox (a bit forgiving)
-        const bx = SX - 11; const by = y - 6; const bw = 22; const bh = 12;
+        const bx = SX - 12; const by = y - 7; const bw = 24; const bh = 14;
         for (const c of chimneys) {
           if (hitBox(bx, by, bw, bh, c.x, ROOF - c.h, c.w, c.h)) {
             dead = 0.9; sfx.hit(); sfx.lose(); shake(0.4);

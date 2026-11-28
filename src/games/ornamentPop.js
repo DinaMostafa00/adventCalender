@@ -24,13 +24,13 @@ export default {
         t += dt;
         spawn -= dt;
         if (spawn <= 0) {
-          spawn = Math.max(0.32, 0.9 - t * 0.016);
-          const gold = Math.random() < 0.1;
-          items.push({ x: rand(20, W - 20), y: 14, vy: rand(40, 60) + t * 2.6, color: gold ? 'y' : pick(COLORS), gold, swing: rand(0, 6) });
+          spawn = Math.max(0.24, 0.72 - t * 0.018);
+          const gold = Math.random() < 0.07;
+          items.push({ x: rand(20, W - 20), y: 14, vy: rand(55, 80) + t * 3.4, color: gold ? 'y' : pick(COLORS), gold, swing: rand(0, 6) });
         }
         if (input.pressed) {
           // topmost (lowest on screen = most urgent) first
-          const hit = [...items].sort((a, b) => b.y - a.y).find((it) => Math.abs(input.x - it.x) < 16 && Math.abs(input.y - it.y) < 18);
+          const hit = [...items].sort((a, b) => b.y - a.y).find((it) => Math.abs(input.x - it.x) < 13 && Math.abs(input.y - it.y) < 15);
           if (hit) {
             hit.popped = true;
             const pts = hit.gold ? 3 : 1;

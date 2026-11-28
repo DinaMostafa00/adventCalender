@@ -25,16 +25,16 @@ export default {
       score: 0, lives: 3, maxLives: 3,
       update(dt) {
         t += dt;
-        const speedUp = Math.min(1, t / 35);
+        const speedUp = Math.min(1, t / 25);
         spawn -= dt;
         if (spawn <= 0) {
-          spawn = 0.95 - speedUp * 0.5;
+          spawn = 0.75 - speedUp * 0.38;
           const free = holes.filter((h) => !h.who);
           if (free.length) {
             const h = free[Math.floor(Math.random() * free.length)];
-            h.who = Math.random() < 0.22 ? 'reindeer' : 'elf';
+            h.who = Math.random() < 0.28 ? 'reindeer' : 'elf';
             h.t = 0;
-            h.up = h.who === 'elf' ? 1.5 - speedUp * 0.6 : 1.3;
+            h.up = h.who === 'elf' ? 1.15 - speedUp * 0.45 : 1.1;
             h.dizzy = 0;
           }
         }
@@ -79,7 +79,7 @@ export default {
           }
         }
         for (const b of incoming) {
-          b.s += dt / (0.85 - speedUp * 0.25);
+          b.s += dt / (0.7 - speedUp * 0.22);
           b.y += 40 * dt;
           if (b.s >= 1 && !b.blocked) { b.hit = true; g.lives--; splat = 0.9; sfx.hit(); shake(0.35); }
         }

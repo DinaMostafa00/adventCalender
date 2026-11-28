@@ -15,11 +15,13 @@ const TOOLS = [
 export default {
   id: 'deckTree',
   icon: 'tree',
-  duration: null,
-  scoreLabel: 'DECORATIONS',
+  duration: 45,
+  scoreLabel: 'POINTS',
   compactOver: true,
-  help: ['PICK A DECORATION', 'TAP THE TREE TO PLACE', 'PRESS DONE TO SHOW OFF'],
-  create({ W, H, input, sfx }) {
+  timeUpText: 'GUESTS ARRIVED!',
+  help: ['GUESTS ARRIVE IN 45 SEC!', 'TAP THE TREE TO DECORATE', 'STAR ON TOP = +10'],
+  create(api) {
+    const { W, H, input, sfx } = api;
     const fx = particles();
     const APEX = { x: W / 2, y: 40 };
     const BASE_Y = 218;
@@ -77,7 +79,7 @@ export default {
           }
         }
         if (input.keyPressed('Enter')) finish();
-        g.score = placed.length;
+        g.score = placed.length + (hasStar ? 10 : 0);
         fx.update(dt);
       },
       draw(ctx) {
@@ -119,7 +121,10 @@ export default {
           rect(ctx, b.x, b.y, b.w, b.h, b.color);
           text(ctx, b.label, b.x + b.w / 2, b.y + 4, { color: C.w });
         }
-        text(ctx, `${placed.length} DECORATIONS`, W / 2, 12, { color: C.y });
+        text(ctx, `${g.score} POINTS`, 8, 8, { align: 'left', color: C.y });
+        const frac = api.timeLeft / 45;
+        rect(ctx, W - 66, 9, 60, 6, C.e);
+        rect(ctx, W - 66, 9, 60 * frac, 6, frac < 0.25 ? C.r : C.l);
         if (note) text(ctx, note.txt, W / 2, 26, { color: C.r });
       },
     };

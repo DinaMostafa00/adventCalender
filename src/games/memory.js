@@ -9,9 +9,9 @@ const GAP = 8;
 export default {
   id: 'memory',
   icon: 'stocking',
-  duration: 60,
+  duration: 45,
   scoreLabel: 'SCORE',
-  help: ['FLIP TWO CARDS', 'FIND ALL 8 PAIRS', 'FASTER = MORE POINTS'],
+  help: ['FLIP TWO CARDS', 'FIND ALL 8 PAIRS', 'MISS = -1 · BE QUICK!'],
   create(api) {
     const { W, H, input, sfx } = api;
     const fx = particles();
@@ -49,7 +49,7 @@ export default {
             g.doneText = 'ALL MATCHED!';
           }
         } else {
-          wait = 0.75;
+          wait = 0.55;
         }
       }
     }
@@ -60,7 +60,7 @@ export default {
         t += dt;
         if (wait > 0) {
           wait -= dt;
-          if (wait <= 0) { open.forEach((c) => (c.up = false)); open = []; sfx.miss(); }
+          if (wait <= 0) { open.forEach((c) => (c.up = false)); open = []; sfx.miss(); g.score = Math.max(0, g.score - 1); }
         }
         const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 };
         for (const [k, d] of Object.entries(moves)) {
