@@ -9,7 +9,9 @@ import { startSnow } from './snow.js';
 import { openCabinet, onCabinetClose } from './cabinet.js';
 import { renderDay, renderDenied } from './content.js';
 
-const today = resolveToday(new Date(), location.search);
+// `?day=N` preview only works in local development (npm run dev).
+// Production builds (GitHub Pages) ignore it, so visitors can't skip ahead with the URL.
+const today = resolveToday(new Date(), import.meta.env.DEV ? location.search : '');
 const phase = getPhase(today);
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

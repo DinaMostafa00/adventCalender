@@ -17,7 +17,8 @@ npm run build      # production build in dist/
 
 ### Preview any day (great for filming TikToks)
 
-Add `?day=N` to the URL to pretend it's December N:
+While running `npm run dev`, add `?day=N` to the URL to pretend it's December N.
+**This only works locally.** The live GitHub Pages build ignores `?day`, so visitors can't use it to skip ahead.
 
 | URL | What you see |
 |---|---|
@@ -26,7 +27,7 @@ Add `?day=N` to the URL to pretend it's December N:
 | `/?day=24` | everything open, finale is "today" |
 | `/?day=30` | free play after Christmas |
 
-Anyone can use this trick (or change their clock) to peek. That's expected: locked doors show a cheeky **ACCESS DENIED 👀** screen, and the source code can be read by anyone.
+Visitors could still peek by changing their device clock or reading the source (a static site can't prevent that). Locked doors show a cheeky **ACCESS DENIED 👀** screen.
 
 ## Editing content
 

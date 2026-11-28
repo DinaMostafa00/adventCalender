@@ -5,6 +5,7 @@ export const TOTAL_DOORS = 24;
 /**
  * The date the calendar should behave as.
  * `?day=N` (0–31) pretends it's December N of the current year — handy for filming.
+ * main.js only passes the URL in dev mode, so this is disabled on the live site.
  */
 export function resolveToday(now = new Date(), search = '') {
   const raw = new URLSearchParams(search).get('day');
