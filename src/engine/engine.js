@@ -185,6 +185,21 @@ export function particles() {
   };
 }
 
+/* ---------- Floating score text ("+1", "MISS") ---------- */
+export function floaters() {
+  const list = [];
+  return {
+    add(x, y, txt, color = C.w, life = 0.7) { list.push({ x, y, txt, color, life }); },
+    update(dt) {
+      for (let i = list.length - 1; i >= 0; i--) {
+        list[i].y -= 28 * dt; list[i].life -= dt;
+        if (list[i].life <= 0) list.splice(i, 1);
+      }
+    },
+    draw(ctx) { for (const f of list) text(ctx, f.txt, f.x, f.y, { color: f.color }); },
+  };
+}
+
 /* ---------- Math ---------- */
 export const rand = (a, b) => a + Math.random() * (b - a);
 export const randInt = (a, b) => Math.floor(rand(a, b + 1));

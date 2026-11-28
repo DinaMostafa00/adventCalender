@@ -7,7 +7,7 @@ import { sfx } from './sound.js';
 const W = 240;
 const H = 200;
 const COLORS = [C.y, C.r, C.g, C.B, C.p, C.w, C.l];
-const CREDITS = ['THANK YOU FOR PLAYING', '24 DOORS', '10 GAMES · 5 JOKES', '4 RIDDLES · 4 DOODLES', 'MADE WITH LOVE', 'MERRY CHRISTMAS!', 'SEE YOU NEXT DECEMBER'];
+const CREDITS = ['THANK YOU FOR PLAYING', '24 DOORS', '23 MINI-GAMES', 'ALL MADE OF PIXELS', 'MADE WITH LOVE', 'MERRY CHRISTMAS!', 'SEE YOU NEXT DECEMBER'];
 
 export function mountFinale(body) {
   const canvas = document.createElement('canvas');

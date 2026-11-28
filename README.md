@@ -1,6 +1,6 @@
 # 🎄 Advent Arcade
 
-A pixel-arcade advent calendar: 24 doors with mini-games, jokes, riddles and animated doodles.
+A pixel-arcade advent calendar: **23 mini-games** (one per day, Dec 1–23) and a grand finale on Dec 24.
 Each door opens on its day in December, based on the visitor's own local date.
 
 - **No cookies, no tracking, no third-party requests.** The font is self-hosted. Progress (opened doors, best scores, mute) stays in the visitor's browser (`localStorage`).
@@ -33,11 +33,10 @@ Anyone can use this trick (or change their clock) to peek. That's expected: lock
 Everything behind the doors is in **`src/days.js`**:
 
 ```js
-{ day: 1, type: 'joke', title: 'SNOWMAN SNACKS', icon: 'snowman',
-  setup: 'What do snowmen eat for breakfast?', punchline: 'Frosted Flakes!' },
+{ day: 1, type: 'game', game: 'cocoa', title: 'COCOA POUR', icon: 'mug' },
 ```
 
-- `type`: `joke`, `riddle` (options + `answer` index), `doodle` (`scene` from `src/doodles.js`), `game` (`game` = file in `src/games/`), `finale`
+- `type`: `game` (`game` = file in `src/games/`) or `finale`. The `joke`, `riddle` and `doodle` types still work if you ever want to swap a day back (see the comment at the top of `src/days.js`).
 - `icon`: any sprite name from `src/art/sprites.js` (shown on the door after opening)
 - `DOOR_ORDER` at the bottom of the file sets where each door sits on the page.
 
