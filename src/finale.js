@@ -14,7 +14,6 @@ export function mountFinale(body) {
   canvas.width = W;
   canvas.height = H;
   canvas.className = 'doodle-canvas';
-  canvas.style.cursor = 'pointer';
   canvas.setAttribute('aria-label', 'Fireworks. Tap to launch more.');
   const ctx = canvas.getContext('2d');
 

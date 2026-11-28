@@ -68,7 +68,7 @@ button { font: inherit; color: inherit; }
 .subtitle { margin: 0; color: var(--ice); font-size: 11px; }
 .title-status { margin: 0; color: var(--gold); font-size: 11px; min-height: 1.7em; }
 .press-start {
-  background: none; border: 0; cursor: pointer; padding: 14px 18px;
+  background: none; border: 0; cursor: var(--cursor-hover, pointer); padding: 14px 18px;
   font-size: 16px; color: var(--snow);
   animation: blink 1s steps(1) infinite;
 }
@@ -93,7 +93,7 @@ button { font: inherit; color: inherit; }
 .hud-stats { font-size: 10px; color: var(--ice); text-align: center; }
 
 .icon-btn {
-  background: var(--coal); border: 0; cursor: pointer;
+  background: var(--coal); border: 0; cursor: var(--cursor-hover, pointer);
   width: 40px; height: 40px; display: grid; place-items: center; font-size: 16px;
   box-shadow: inset -4px -4px 0 0 var(--ink), inset 4px 4px 0 0 var(--slate);
 }
@@ -118,15 +118,15 @@ button { font: inherit; color: inherit; }
 .doors {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   grid-auto-flow: row dense;
   gap: 26px 12px;
 }
-@media (min-width: 640px) { .doors { grid-template-columns: repeat(6, 1fr); gap: 34px 18px; } }
+@media (min-width: 640px) { .doors { grid-template-columns: repeat(7, 1fr); gap: 34px 16px; } }
 
 .door {
   position: relative; display: flex; flex-direction: column; align-items: stretch;
-  background: none; border: 0; padding: 0; cursor: pointer;
+  background: none; border: 0; padding: 0; cursor: var(--cursor-hover, pointer);
   transition: transform .12s steps(2);
 }
 .door:hover { transform: translateY(-4px); }
@@ -183,14 +183,27 @@ button { font: inherit; color: inherit; }
 @keyframes shake { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-4px); } }
 
 /* door 24: the big gift */
-.door.is-big { grid-column: span 2; grid-row: span 2; }
+/* door 24 sits in the middle (3x3 cells); 3 decorations keep the ring symmetric.
+   Phone: 5 cols x 7 rows. Desktop: 7 cols x 5 rows. Other doors auto-fill around. */
+.door.is-big { grid-column: 2 / span 3; grid-row: 3 / span 3; }
+.deco { display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
+.deco img { width: 60%; max-width: 56px; height: auto; }
+.deco-a { grid-column: 3; grid-row: 1; }
+.deco-b { grid-column: 1; grid-row: 7; }
+.deco-c { grid-column: 5; grid-row: 7; }
+@media (min-width: 640px) {
+  .door.is-big { grid-column: 3 / span 3; grid-row: 2 / span 3; }
+  .deco-a { grid-column: 4; grid-row: 1; }
+  .deco-b { grid-column: 1; grid-row: 5; }
+  .deco-c { grid-column: 7; grid-row: 5; }
+}
 .door.is-big .house { aspect-ratio: auto; background: var(--red); box-shadow: inset -8px -8px 0 0 var(--plum); }
 .door.is-big .house::before, .door.is-big .house::after { content: ''; position: absolute; background: var(--gold); z-index: 0; }
 .door.is-big .house::before { left: 50%; top: 0; bottom: 0; width: 12px; transform: translateX(-50%); }
 .door.is-big .house::after { top: 50%; left: 0; right: 0; height: 12px; transform: translateY(-50%); }
 .door.is-big .window { z-index: 1; width: 52%; height: 52%; }
 .door.is-big .num { font-size: clamp(20px, 6vw, 34px); }
-.door.is-big .bow { width: 40%; height: auto; display: block; margin: 0 auto -4px; }
+.door.is-big .bow { width: 30%; height: auto; display: block; margin: 0 auto -4px; }
 
 .walker {
   position: absolute; width: 24px; height: auto; z-index: 3; pointer-events: none;
@@ -198,6 +211,13 @@ button { font: inherit; color: inherit; }
   filter: drop-shadow(2px 2px 0 var(--ink));
 }
 .walker.is-flipped { transform: scaleX(-1); }
+
+/* The mouse pointer is the elf (set from JS as a pixel-art data URL). */
+html { cursor: var(--cursor, auto); }
+/* With a mouse, the pointer IS the elf, so the walking elf only shows for keyboard/touch users */
+@media (hover: hover) and (pointer: fine) {
+  body:not(.is-keyboard) .walker { display: none; }
+}
 
 /* ---------- Cabinet (modal) ---------- */
 .cabinet {
@@ -219,7 +239,7 @@ button { font: inherit; color: inherit; }
 .cabinet-foot { padding: 12px 16px 16px; display: flex; justify-content: center; }
 
 .btn {
-  background: var(--blue); border: 0; cursor: pointer; padding: 12px 18px; font-size: 11px;
+  background: var(--blue); border: 0; cursor: var(--cursor-hover, pointer); padding: 12px 18px; font-size: 11px;
   box-shadow: inset -4px -4px 0 0 var(--navy), inset 4px 4px 0 0 var(--sky), 0 0 0 4px var(--ink);
 }
 .btn:hover { background: var(--sky); }
@@ -233,7 +253,7 @@ button { font: inherit; color: inherit; }
 .small { font-size: 9px; color: var(--silver); line-height: 1.8; }
 .options { display: grid; gap: 12px; margin: 10px 0 6px; }
 .option {
-  background: var(--coal); border: 0; cursor: pointer; padding: 12px; font-size: 10px; text-align: left;
+  background: var(--coal); border: 0; cursor: var(--cursor-hover, pointer); padding: 12px; font-size: 10px; text-align: left;
   box-shadow: inset -4px -4px 0 0 var(--ink), inset 4px 4px 0 0 var(--slate);
 }
 .option:hover:not(:disabled) { background: var(--slate); }
@@ -246,7 +266,7 @@ button { font: inherit; color: inherit; }
   display: block; width: 100%; max-width: 360px; height: auto;
   image-rendering: pixelated; touch-action: none; user-select: none; -webkit-user-select: none;
   box-shadow: 0 0 0 4px var(--slate);
-  cursor: pointer;
+  cursor: var(--cursor-hover, pointer);
 }
 .doodle-canvas { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto 14px; image-rendering: pixelated; box-shadow: 0 0 0 4px var(--slate); }
 

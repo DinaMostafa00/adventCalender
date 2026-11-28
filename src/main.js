@@ -92,6 +92,14 @@ function updateDoor(btn) {
 function renderDoors() {
   doorsEl.innerHTML = '';
   DOOR_ORDER.forEach((n, i) => doorsEl.append(buildDoor(n, i)));
+  // decorations that fill the 3 spare grid cells around the big centre gift
+  [['deco-a', 'snowman'], ['deco-b', 'tree'], ['deco-c', 'tree']].forEach(([cls, name]) => {
+    const d = document.createElement('div');
+    d.className = `deco ${cls}`;
+    d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = `<img src="${spriteURL(name, 4)}" alt="">`;
+    doorsEl.append(d);
+  });
   doorsEl.querySelectorAll('.door').forEach(updateDoor);
 }
 
@@ -193,6 +201,14 @@ function renderMute(m) {
 muteBtn.addEventListener('click', () => { setMuted(!isMuted()); unlockAudio(); sfx.select(); });
 onMuteChange(renderMute);
 renderMute(isMuted());
+
+/* ---------- Elf mouse pointer ---------- */
+const root = document.documentElement;
+root.style.setProperty('--cursor', `url("${spriteURL('elf', 2)}") 13 1, auto`);
+root.style.setProperty('--cursor-hover', `url("${spriteURL('elfStep', 2)}") 13 1, pointer`);
+// show the walking elf only while navigating with the keyboard (mouse users have the elf pointer)
+window.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow') || e.key === 'Tab') document.body.classList.add('is-keyboard'); }, true);
+window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') document.body.classList.remove('is-keyboard'); });
 
 /* ---------- Boot ---------- */
 function focusDoor() {
