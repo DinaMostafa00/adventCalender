@@ -51,3 +51,4 @@ Everything behind the doors is in **`src/days.js`**:
 3. Every push to `main` now runs the tests, builds, and deploys via `.github/workflows/deploy.yml`.
 
 The build uses relative paths, so it works at `username.github.io/repo-name/` or on a custom domain without config changes.
+# adventCalender
