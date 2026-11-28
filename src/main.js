@@ -211,6 +211,12 @@ root.style.setProperty('--cursor-hover', `url("${spriteURL('elfStep', 2)}") 13 1
 // show the walking elf only while navigating with the keyboard (mouse users have the elf pointer)
 window.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow') || e.key === 'Tab') document.body.classList.add('is-keyboard'); }, true);
 window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') document.body.classList.remove('is-keyboard'); });
+// if nothing is focused (e.g. started with a click), the first arrow key jumps to today's door
+window.addEventListener('keydown', (e) => {
+  if (!e.key.startsWith('Arrow') || document.activeElement !== document.body || $('cabinet').open || $('app').hidden) return;
+  e.preventDefault();
+  focusDoor()?.focus({ preventScroll: false });
+});
 
 /* ---------- Boot ---------- */
 function focusDoor() {
@@ -218,7 +224,9 @@ function focusDoor() {
   return doorsEl.querySelector(`[data-day="${target}"]`);
 }
 
-function start() {
+function start(e) {
+  // e.detail === 0 means the button was activated with the keyboard (Enter/Space), not a click/tap
+  const viaKeyboard = e?.detail === 0;
   unlockAudio();
   sfx.start();
   const title = $('title-screen');
@@ -230,7 +238,9 @@ function start() {
   walker.src = spriteURL('elf', 3);
   requestAnimationFrame(() => {
     moveWalker(door, true);
-    door.focus({ preventScroll: true });
+    // only jump focus to today's door for keyboard players, so mouse/touch users don't see a focus outline
+    if (viaKeyboard) door.focus({ preventScroll: true });
+    else startBtn.blur();
   });
   setTimeout(() => title.remove(), reducedMotion ? 0 : 520);
 }
