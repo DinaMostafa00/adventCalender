@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Advent Arcade</title>
+    <meta name="description" content="A pixel arcade advent calendar: 24 doors of mini-games, jokes and riddles. One opens every day in December." />
+    <meta name="theme-color" content="#1a1c2c" />
+    <meta property="og:title" content="Advent Arcade" />
+    <meta property="og:description" content="24 doors. 24 pixel surprises. One opens every day in December." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <canvas id="snow" class="snow" aria-hidden="true"></canvas>
+
+    <div id="title-screen" class="title-screen">
+      <div class="title-art" aria-hidden="true">
+        <img data-sprite="tree" alt="" /><img data-sprite="present" alt="" /><img data-sprite="snowman" alt="" />
+      </div>
+      <h1 class="logo"><span class="logo-top">ADVENT</span><span class="logo-bottom">ARCADE</span></h1>
+      <p class="subtitle">24 DAYS &middot; 24 PIXEL SURPRISES</p>
+      <p id="title-status" class="title-status"></p>
+      <button id="start-btn" class="press-start" type="button">&#9654; PRESS START</button>
+      <p class="tiny">NO COOKIES &middot; NO TRACKING &middot; JUST FUN</p>
+    </div>
+
+    <div class="app" id="app" hidden>
+      <header class="hud">
+        <div class="hud-logo" aria-hidden="true">ADVENT<br />ARCADE</div>
+        <div class="hud-stats">
+          <span id="stat-opened">DOORS 0/24</span>
+        </div>
+        <button id="mute-btn" class="icon-btn" type="button" aria-label="Sound"></button>
+      </header>
+
+      <main>
+        <p id="status" class="status" role="status"></p>
+        <section class="village" aria-label="Advent calendar">
+          <div class="skyline" aria-hidden="true"></div>
+          <div id="doors" class="doors"></div>
+          <img id="walker" class="walker" alt="" aria-hidden="true" />
+        </section>
+        <p class="hint">ARROWS + ENTER &middot; OR TAP A DOOR</p>
+      </main>
+
+      <footer class="foot">
+        <p>MADE WITH &#10052; &middot; NO COOKIES &middot; YOUR PROGRESS STAYS ON YOUR DEVICE</p>
+      </footer>
+    </div>
+
+    <dialog id="cabinet" class="cabinet" aria-labelledby="cabinet-title">
+      <div class="cabinet-inner">
+        <header class="cabinet-head">
+          <h2 id="cabinet-title"></h2>
+          <button class="icon-btn" type="button" data-close aria-label="Close">&#10005;</button>
+        </header>
+        <div id="cabinet-body" class="cabinet-body"></div>
+        <footer class="cabinet-foot">
+          <button class="btn" type="button" data-close>&#9664; BACK</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

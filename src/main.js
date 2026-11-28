@@ -1,0 +1,224 @@
+import '@fontsource/press-start-2p/latin-400.css';
+import './style.css';
+import { DAYS, DOOR_ORDER } from './days.js';
+import { resolveToday, getPhase, doorState, daysUntil, unlockedUpTo, TOTAL_DOORS } from './calendar.js';
+import { storage } from './storage.js';
+import { sfx, isMuted, setMuted, onMuteChange, unlockAudio } from './sound.js';
+import { spriteURL } from './pixel.js';
+import { startSnow } from './snow.js';
+import { openCabinet, onCabinetClose } from './cabinet.js';
+import { renderDay, renderDenied } from './content.js';
+
+const today = resolveToday(new Date(), location.search);
+const phase = getPhase(today);
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const $ = (id) => document.getElementById(id);
+const doorsEl = $('doors');
+const walker = $('walker');
+const dayByNumber = new Map(DAYS.map((d) => [d.day, d]));
+
+const VARIANTS = [
+  { roof: 'r', wall: '#8f563b' },
+  { roof: 't', wall: '#566c86' },
+  { roof: 'u', wall: '#5d275d' },
+  { roof: 'v', wall: '#333c57' },
+];
+
+/* ---------- Status texts ---------- */
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 'S'}`;
+
+function statusText() {
+  if (phase === 'before') return `GAME STARTS IN ${plural(daysUntil(1, today), 'DAY')}!`;
+  if (phase === 'during') {
+    const left = TOTAL_DOORS - today.getDate();
+    return `DAY ${today.getDate()} UNLOCKED! ${left ? `${left} TO GO` : 'FINAL DOOR!'}`;
+  }
+  return 'FREE PLAY · ALL 24 DOORS OPEN';
+}
+
+function updateHud() {
+  $('stat-opened').textContent = `DOORS ${storage.openedCount()}/${TOTAL_DOORS}`;
+}
+
+/* ---------- Doors ---------- */
+function buildDoor(n, index) {
+  const day = dayByNumber.get(n);
+  const v = VARIANTS[index % VARIANTS.length];
+  const big = n === TOTAL_DOORS;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `door${big ? ' is-big' : ''}`;
+  btn.dataset.day = String(n);
+  btn.style.setProperty('--wall', v.wall);
+  btn.innerHTML = `
+    ${big ? `<img class="bow" src="${spriteURL('star', 4)}" alt="">` : `<img class="roof" src="${spriteURL('roof', 4, { r: v.roof })}" alt="">`}
+    <span class="house">
+      <span class="window">
+        <img class="peek" src="${spriteURL(day.icon, 4)}" alt="">
+        <span class="panel"><span class="num">${n}</span></span>
+      </span>
+    </span>`;
+  return btn;
+}
+
+function updateDoor(btn) {
+  const n = Number(btn.dataset.day);
+  const state = doorState(n, today);
+  const visited = state !== 'locked' && storage.isOpened(n);
+  btn.classList.toggle('is-locked', state === 'locked');
+  btn.classList.toggle('is-open', state === 'open');
+  btn.classList.toggle('is-today', state === 'today');
+  btn.classList.toggle('is-visited', visited);
+  btn.querySelector('.tag')?.remove();
+  btn.querySelector('.mini-lock')?.remove();
+  if (state === 'today' && !visited) {
+    btn.insertAdjacentHTML('beforeend', '<span class="tag" aria-hidden="true">NEW!</span>');
+  }
+  if (state === 'locked') {
+    btn.querySelector('.panel').insertAdjacentHTML('beforeend', `<img class="mini-lock" src="${spriteURL('lock', 2)}" alt="">`);
+  }
+  const label = state === 'locked'
+    ? `Day ${n}, locked until December ${n}`
+    : `Day ${n}, ${state === 'today' ? 'new today' : 'open'}${visited ? ', already opened' : ''}`;
+  btn.setAttribute('aria-label', label);
+}
+
+function renderDoors() {
+  doorsEl.innerHTML = '';
+  DOOR_ORDER.forEach((n, i) => doorsEl.append(buildDoor(n, i)));
+  doorsEl.querySelectorAll('.door').forEach(updateDoor);
+}
+
+function openDoor(btn) {
+  const n = Number(btn.dataset.day);
+  const state = doorState(n, today);
+  if (state === 'locked') {
+    sfx.denied();
+    btn.classList.remove('is-shaking');
+    void btn.offsetWidth;
+    btn.classList.add('is-shaking');
+    openCabinet({ title: `DOOR ${n} · LOCKED`, render: renderDenied(n, today), returnTo: btn });
+    return;
+  }
+  const day = dayByNumber.get(n);
+  const show = () => {
+    btn.classList.remove('is-opening');
+    storage.markOpened(n);
+    updateDoor(btn);
+    updateHud();
+    openCabinet({
+      title: `DAY ${n} · ${day.title}`,
+      render: renderDay(day, { isToday: state === 'today', today }),
+      returnTo: btn,
+    });
+  };
+  sfx.open();
+  if (reducedMotion) return show();
+  btn.classList.add('is-opening');
+  setTimeout(show, 420);
+}
+
+/* ---------- Walker (little elf that walks to the selected door) ---------- */
+let walkTimer = null;
+let walkerX = null;
+function moveWalker(btn, instant = false) {
+  const house = btn.querySelector('.house');
+  // stand at the bottom-right corner of the house, feet on the "street"
+  const x = btn.offsetLeft + btn.offsetWidth - walker.offsetWidth * 0.55;
+  const y = btn.offsetTop + house.offsetTop + house.offsetHeight - walker.offsetHeight * 0.55;
+  if (walkerX !== null && x !== walkerX) walker.classList.toggle('is-flipped', x < walkerX);
+  walkerX = x;
+  if (instant || reducedMotion) walker.style.transition = 'none';
+  walker.style.left = `${x}px`;
+  walker.style.top = `${y}px`;
+  if (instant || reducedMotion) { void walker.offsetWidth; walker.style.transition = ''; return; }
+  let step = false;
+  clearInterval(walkTimer);
+  walkTimer = setInterval(() => { step = !step; walker.src = spriteURL(step ? 'elfStep' : 'elf', 3); }, 110);
+  setTimeout(() => { clearInterval(walkTimer); walker.src = spriteURL('elf', 3); }, 460);
+}
+
+/* ---------- Keyboard navigation (arcade menu style) ---------- */
+function neighbour(from, key) {
+  const a = from.getBoundingClientRect();
+  const ax = a.left + a.width / 2;
+  const ay = a.top + a.height / 2;
+  let best = null;
+  let bestScore = Infinity;
+  for (const b of doorsEl.querySelectorAll('.door')) {
+    if (b === from) continue;
+    const r = b.getBoundingClientRect();
+    const dx = r.left + r.width / 2 - ax;
+    const dy = r.top + r.height / 2 - ay;
+    const ok = { ArrowRight: dx > 10, ArrowLeft: dx < -10, ArrowDown: dy > 10, ArrowUp: dy < -10 }[key];
+    if (!ok) continue;
+    const horizontal = key === 'ArrowLeft' || key === 'ArrowRight';
+    const score = horizontal ? Math.abs(dx) + Math.abs(dy) * 3 : Math.abs(dy) + Math.abs(dx) * 3;
+    if (score < bestScore) { bestScore = score; best = b; }
+  }
+  return best;
+}
+
+doorsEl.addEventListener('keydown', (e) => {
+  if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+  const current = e.target.closest('.door');
+  if (!current) return;
+  e.preventDefault();
+  const next = neighbour(current, e.key);
+  if (next) { next.focus(); sfx.select(); }
+});
+doorsEl.addEventListener('focusin', (e) => { const d = e.target.closest('.door'); if (d) moveWalker(d); });
+let lastHover = null;
+doorsEl.addEventListener('pointerover', (e) => {
+  const d = e.target.closest('.door');
+  if (d && e.pointerType === 'mouse' && d !== lastHover) { lastHover = d; moveWalker(d); }
+});
+doorsEl.addEventListener('click', (e) => { const d = e.target.closest('.door'); if (d) openDoor(d); });
+
+onCabinetClose(() => { doorsEl.querySelectorAll('.door').forEach(updateDoor); updateHud(); });
+
+/* ---------- Mute ---------- */
+const muteBtn = $('mute-btn');
+function renderMute(m) {
+  muteBtn.textContent = m ? '🔇' : '🔊';
+  muteBtn.setAttribute('aria-label', m ? 'Sound is off. Turn sound on' : 'Sound is on. Turn sound off');
+}
+muteBtn.addEventListener('click', () => { setMuted(!isMuted()); unlockAudio(); sfx.select(); });
+onMuteChange(renderMute);
+renderMute(isMuted());
+
+/* ---------- Boot ---------- */
+function focusDoor() {
+  const target = unlockedUpTo(today) || 1;
+  return doorsEl.querySelector(`[data-day="${target}"]`);
+}
+
+function start() {
+  unlockAudio();
+  sfx.start();
+  const title = $('title-screen');
+  title.classList.add('is-leaving');
+  const app = $('app');
+  app.hidden = false;
+  if (!reducedMotion) app.classList.add('is-entering');
+  const door = focusDoor();
+  walker.src = spriteURL('elf', 3);
+  requestAnimationFrame(() => {
+    moveWalker(door, true);
+    door.focus({ preventScroll: true });
+  });
+  setTimeout(() => title.remove(), reducedMotion ? 0 : 520);
+}
+
+document.querySelectorAll('[data-sprite]').forEach((img) => { img.src = spriteURL(img.dataset.sprite, 4); });
+$('title-status').textContent = statusText();
+$('status').textContent = statusText();
+renderDoors();
+updateHud();
+startSnow($('snow'));
+window.addEventListener('resize', () => { const f = document.activeElement?.closest?.('.door') || focusDoor(); moveWalker(f, true); });
+
+const startBtn = $('start-btn');
+startBtn.addEventListener('click', start, { once: true });
+startBtn.focus();
